@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>KuniBlox - Play Now!</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: white;
+            min-height: 100vh;
+        }
+
+        /* Шапка */
+        header {
+            background: rgba(0, 0, 0, 0.8);
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+            border-bottom: 2px solid #00ff88;
+        }
+
+        .logo {
+            font-size: 28px;
+            font-weight: bold;
+            color: #00ff88;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo i {
+            color: #ff6b6b;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .coins {
+            background: rgba(255, 215, 0, 0.2);
+            padding: 5px 15px;
+            border-radius: 20px;
+            border: 1px solid gold;
+        }
+
+        /* Основной контент */
+        .container {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        /* Игровые режимы */
+        .game-modes {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 25px;
+            margin: 40px 0;
+        }
+
+        .mode-card {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 25px;
+            text-align: center;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+            cursor: pointer;
+        }
+
+        .mode-card:hover {
+            transform: translateY(-5px);
+            border-color: #00ff88;
+            background: rgba(0, 255, 136, 0.1);
+        }
+
+        .mode-icon {
+            font-size: 50px;
+            margin-bottom: 15px;
+            color: #667eea;
+        }
+
+        .play-btn {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 15px;
+            transition: transform 0.2s;
+        }
+
+        .play-btn:hover {
+            transform: scale(1.05);
+        }
+
+        /* Онлайн игроки */
+        .online-players {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+            border-left: 4px solid #00ff88;
+        }
+
+        .player-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .player-tag {
+            background: rgba(102, 126, 234, 0.3);
+            padding: 5px 15px;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Чат */
+        .chat-container {
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 15px;
+            padding: 20px;
+            margin: 30px 0;
+            height: 400px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            margin-bottom: 15px;
+        }
+
+        .message {
+            padding: 8px 12px;
+            margin: 5px 0;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            border-left: 3px solid #667eea;
+        }
+
+        .chat-input {
+            display: flex;
+            gap: 10px;
+        }
+
+        .chat-input input {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+
+        /* Скины */
+        .skins-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .skin-card {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .skin-card:hover {
+            background: rgba(102, 126, 234, 0.3);
+            transform: scale(1.05);
+        }
+
+        .skin-emoji {
+            font-size: 40px;
+            margin-bottom: 10px;
+        }
+
+        /* Игровой канвас */
+        #gameCanvas {
+            width: 100%;
+            height: 500px;
+            background: #000;
+            border-radius: 15px;
+            margin: 20px 0;
+            display: none;
+        }
+
+        /* Формы */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            padding: 30px;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 400px;
+            border: 2px solid #00ff88;
+        }
+
+        .modal input {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+
+        .modal button {
+            width: 100%;
+            margin: 5px 0;
+        }
+
+        /* Адаптивность */
+        @media (max-width: 768px) {
+            .game-modes {
+                grid-template-columns: 1fr;
+            }
+            
+            .container {
+                padding: 10px;
+            }
+            
+            header {
+                flex-direction: column;
+                gap: 15px;
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Шапка -->
+    <header>
+        <div class="logo">
+            <i class="fas fa-gamepad"></i>
+            <span>KuniBlox</span>
+        </div>
+        
+        <div class="user-info">
+            <div class="coins" id="coinsDisplay">🪙 100</div>
+            <button onclick="showLogin()" id="authButton">Войти</button>
+        </div>
+    </header>
+
+    <!-- Основной контент -->
+    <div class="container">
+        <h1><i class="fas fa-play-circle"></i> Игровые Режимы</h1>
+        
+        <!-- Онлайн игроки -->
+        <div class="online-players">
+            <h3><i class="fas fa-users"></i> Игроки онлайн: <span id="onlineCount">1</span></h3>
+            <div class="player-list" id="playerList">
+                <!-- Список игроков -->
+            </div>
+        </div>
+
+        <!-- Режимы игры -->
+        <div class="game-modes">
+            <!-- Режим 1 -->
+            <div class="mode-card" onclick="startGame('builder')">
+                <div class="mode-icon">🏗️</div>
+                <h3>Строитель</h3>
+                <p>Стройте уникальные миры вместе с друзьями!</p>
+                <button class="play-btn">Играть <i class="fas fa-play"></i></button>
+                <div class="players">👥 <span id="builderPlayers">0</span> игроков</div>
+            </div>
+            
+            <!-- Режим 2 -->
+            <div class="mode-card" onclick="startGame('racing')">
+                <div class="mode-icon">🏎️</div>
+                <h3>Гонки</h3>
+                <p>Соревнуйтесь на скоростных трассах!</p>
+                <button class="play-btn">Играть <i class="fas fa-play"></i></button>
+                <div class="players">👥 <span id="racingPlayers">0</span> игроков</div>
+            </div>
+            
+            <!-- Режим 3 -->
+            <div class="mode-card" onclick="startGame('battle')">
+                <div class="mode-icon">⚔️</div>
+                <h3>Битвы</h3>
+                <p>Сражайтесь с другими игроками!</p>
+                <button class="play-btn">Играть <i class="fas fa-play"></i></button>
+                <div class="players">👥 <span id="battlePlayers">0</span> игроков</div>
+            </div>
+        </div>
+
+        <!-- Игровой канвас -->
+        <canvas id="gameCanvas"></canvas>
+
+        <!-- Чат -->
+        <div class="chat-container">
+            <h3><i class="fas fa-comments"></i> Глобальный чат</h3>
+            <div class="chat-messages" id="chatMessages">
+                <div class="message system">
+                    <strong>Система:</strong> Добро пожаловать в KuniBlox!
+                </div>
+            </div>
+            <div class="chat-input">
+                <input type="text" id="messageInput" placeholder="Введите сообщение..." onkeypress="if(event.key==='Enter') sendMessage()">
+                <button class="play-btn" onclick="sendMessage()">Отправить</button>
+            </div>
+        </div>
+
+        <!-- Скины -->
+        <h2><i class="fas fa-tshirt"></i> Скины персонажей</h2>
+        <div class="skins-grid" id="skinsGrid">
+            <!-- Скины загрузятся через JS -->
+        </div>
+    </div>
+
+    <!-- Модалки -->
+    <div id="loginModal" class="modal">
+        <div class="modal-content">
+            <h2><i class="fas fa-sign-in-alt"></i> Вход</h2>
+            <input type="text" id="username" placeholder="Имя пользователя">
+            <input type="password" id="password" placeholder="Пароль">
+            <button class="play-btn" onclick="login()">Войти</button>
+            <button class="play-btn" style="background:#666;" onclick="showRegister()">Регистрация</button>
+            <button class="play-btn" style="background:#ff6b6b;" onclick="hideModals()">Отмена</button>
+        </div>
+    </div>
+
+    <div id="registerModal" class="modal">
+        <div class="modal-content">
+            <h2><i class="fas fa-user-plus"></i> Регистрация</h2>
+            <input type="text" id="regUsername" placeholder="Имя пользователя (мин. 3 символа)">
+            <input type="password" id="regPassword" placeholder="Пароль (мин. 4 символа)">
+            <button class="play-btn" onclick="register()">Создать аккаунт</button>
+            <button class="play-btn" style="background:#ff6b6b;" onclick="hideModals()">Отмена</button>
+        </div>
+    </div>
+
+    <!-- Firebase и Three.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database.js"></script>
+    
+    <script src="app.js"></script>
+</body>
+</html>
